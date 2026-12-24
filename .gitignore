@@ -1,0 +1,33 @@
+# zależności i build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# dane użytkowników: treningi, zdjęcia, konta
+data/*
+!data/.gitkeep
+*.db
+*.db-shm
+*.db-wal
+*.tar.gz
+
+# wdrożenie: adres i konfiguracja serwera
+deploy/
+*.caddy
+
+# klucze i certyfikaty
+*.pem
+*.key
+id_*
+
+# sekrety i ustawienia lokalne
+.env
+.env.*
+!.env.example
+.claude/
+
+# system i edytory
+.DS_Store
+.idea/
+.vscode/
+*.log

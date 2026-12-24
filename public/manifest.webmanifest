@@ -1,0 +1,1 @@
+{ "name": "Sztanga", "short_name": "Sztanga", "lang": "pl", "start_url": "/", "display": "standalone", "background_color": "#f3f4f5", "theme_color": "#f3f4f5", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
