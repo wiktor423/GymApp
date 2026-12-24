@@ -152,8 +152,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 36px 28px 80px; }
 .heat i, .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
 
 /* trening */
-.training { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: start; }
-.training aside { position: sticky; top: 92px; display: grid; gap: 32px; }
+.training { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 56px 44px; align-items: start; }
+.training aside { position: sticky; top: 92px; }
 .day { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
 .day p { margin-top: 6px; color: var(--ink2); }
 .day-nav { display: flex; gap: 4px; align-items: center; }
@@ -212,16 +212,24 @@ main { max-width: 1240px; margin: 0 auto; padding: 36px 28px 80px; }
 .p25 { fill: #b4382d; } .p20 { fill: #2f5487; } .p15 { fill: #d2a534; } .p10 { fill: #3c7a55; }
 .p5 { fill: var(--p5); stroke: var(--line2); } .p2 { fill: #33373c; stroke: var(--line2); stroke-width: .5; } .p1 { fill: var(--steel); }
 
-.cal header { display: flex; align-items: center; margin-bottom: 6px; }
-.cal h3 { flex: 1; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 14px; }
-.cal-grid span { color: var(--ink3); font-size: 13px; padding: 4px 0; }
-.cal-grid button { height: 34px; border-radius: 3px; color: var(--ink2); }
-.cal-grid button:hover { background: var(--line); }
-.cal-grid .did { background: var(--red); color: var(--on-red); font-weight: 600; }
-.cal-grid .did:hover { background: var(--red-h); }
-.cal-grid .today { box-shadow: inset 0 0 0 1px var(--line2); }
-.cal-grid [aria-current] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.year { position: relative; grid-column: 1 / -1; min-width: 0; padding-top: 24px; border-top: 1px solid var(--line); --c0: var(--body); --c1: color-mix(in oklab, var(--red) 30%, var(--body)); --c2: color-mix(in oklab, var(--red) 53%, var(--body)); --c3: color-mix(in oklab, var(--red) 76%, var(--body)); --c4: var(--red); }
+.year header { display: flex; align-items: center; gap: 12px; min-height: 36px; margin-bottom: 8px; font-size: 14px; color: var(--ink3); }
+.year h3 { color: var(--ink); }
+.year header div { margin-left: auto; }
+.year-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px 6px; }
+.year-grid { display: grid; grid-template-columns: 26px repeat(var(--weeks), minmax(14px, 1fr)); grid-template-rows: 20px; gap: 3px; min-width: max-content; font-size: 13px; line-height: 1; color: var(--ink3); }
+.year-grid .wd { grid-column: 1; align-self: center; }
+.year-grid button { aspect-ratio: 1; border-radius: 3px; }
+.year-grid button:hover { box-shadow: inset 0 0 0 1px var(--ink2); }
+.year-grid [aria-current] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.year .l0 { background: var(--c0); }
+.year .l1 { background: var(--c1); }
+.year .l2 { background: var(--c2); }
+.year .l3 { background: var(--c3); }
+.year .l4 { background: var(--c4); }
+.year footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; margin-top: 8px; font-size: 13px; color: var(--ink3); }
+.year .heat { margin: 0; }
+.year .tip { z-index: 1; }
 
 /* wykresy */
 .chart { position: relative; width: 100%; }
@@ -365,7 +373,7 @@ dialog::backdrop { background: #0009; }
 .toast.error { background: var(--red); color: var(--on-red); }
 
 @media (max-width: 1080px) {
-  .training { grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; }
+  .training { grid-template-columns: minmax(0, 1fr) 320px; gap: 40px 32px; }
   .editor { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .progress, .report { grid-template-columns: 230px minmax(0, 1fr); gap: 32px; }
   .split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -383,6 +391,7 @@ dialog::backdrop { background: #0009; }
   .ex-list { max-height: 260px; border-bottom: 1px solid var(--line); }
   .editor, .entry.open .entry-head { padding-left: 16px; padding-right: 16px; }
   .stepper button { width: 40px; }
+  .year-grid { grid-template-columns: 26px repeat(var(--weeks), 22px); }
   .figure em { margin-left: 6px; }
   .picker { gap: 18px; }
   .picker .body { max-width: 220px; }

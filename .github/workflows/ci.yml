@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typy, build, testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+
+  docker:
+    name: Obraz Dockera
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # --wait czeka, aż healthcheck z compose.yaml przejdzie
+      - name: Zbuduj i uruchom
+        run: APP_UID=$(id -u) APP_GID=$(id -g) docker compose up -d --build --wait --wait-timeout 120
+      - name: Strona i API odpowiadają
+        run: |
+          curl -fsS http://127.0.0.1:8090/ | grep -q '<div id="root">'
+          curl -fsS http://127.0.0.1:8090/api/auth/me | grep -q '"setup":true'
+      - name: Logi
+        if: failure()
+        run: docker compose logs --no-color

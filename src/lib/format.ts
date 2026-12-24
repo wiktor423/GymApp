@@ -45,7 +45,6 @@ export const dayShort = fmt({ day: 'numeric', month: 'short' });
 export const dayYear = fmt({ day: 'numeric', month: 'short', year: 'numeric' });
 export const weekday = fmt({ weekday: 'long' });
 export const weekdayShort = fmt({ weekday: 'short' });
-export const monthYear = fmt({ month: 'long', year: 'numeric' });
 export const monthShort = fmt({ month: 'short' });
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

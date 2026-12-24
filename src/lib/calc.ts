@@ -1,5 +1,5 @@
 import type { Muscle } from '../data/muscles';
-import { addDays, todayIso } from './format';
+import { addDays, toDate, todayIso } from './format.ts';
 import type { Entry, Exercise, SetInput, State } from './types';
 
 /** Szacowany maks na jedno powtórzenie (Epley). */
@@ -83,6 +83,24 @@ export const scaleLoad = (l: Load, k: number): Load =>
 export const DAY_STEPS = [2.5, 5.5, 9.5];
 export const WEEK_STEPS = [5, 10, 15];
 export const level = (v: number | undefined, steps: number[]) => (v ? 1 + steps.filter((s) => v >= s).length : 0);
+
+/** Progi siatki rocznej: liczba serii roboczych w ciągu dnia. */
+export const DAY_SETS = [6, 12, 18];
+
+export function setsPerDay(entries: Entry[]) {
+  const out = new Map<string, number>();
+  for (const e of entries) {
+    const n = work(e).length;
+    if (n) out.set(e.date, (out.get(e.date) ?? 0) + n);
+  }
+  return out;
+}
+
+/** Poniedziałki 53 kolejnych tygodni; ostatni to bieżący tydzień albo ten sprzed `back` lat po 52 tygodnie. */
+export function yearWeeks(today: string, back: number) {
+  const monday = addDays(today, -((toDate(today).getDay() + 6) % 7) - back * 364);
+  return Array.from({ length: 53 }, (_, i) => addDays(monday, (i - 52) * 7));
+}
 
 export const RANGES = [
   { id: '30', name: '30 dni', days: 30 },

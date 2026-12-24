@@ -4,9 +4,10 @@ import { Chart } from '../components/Chart';
 import { Picker } from '../components/Picker';
 import { Plates } from '../components/Plates';
 import { Icon, Stepper } from '../components/ui';
+import { YearGrid } from '../components/YearGrid';
 import type { Muscle } from '../data/muscles';
 import { DAY_STEPS, history, level, metricsFor, muscleLoad, series, work } from '../lib/calc';
-import { addDays, ago, cap, clock, dayMonth, dayShort, monthYear, num, plural, setText, toDate, toIso, todayIso, weekday } from '../lib/format';
+import { addDays, ago, cap, clock, dayMonth, dayShort, num, plural, setText, todayIso, weekday } from '../lib/format';
 import { go } from '../lib/hooks';
 import { useStore } from '../lib/store';
 import type { Entry, Exercise, SetRow } from '../lib/types';
@@ -75,8 +76,9 @@ export function Training({ arg }: { arg: string }) {
           value={(m) => setsLabel(load[m])}
           caption={sets.length ? `${sets.length} ${plural(sets.length, 'seria', 'serie', 'serii')} · ${num(tonnage, 0)} kg` : 'Kliknij partię, żeby dodać ćwiczenie'}
         />
-        <Calendar date={date} onPick={goDay} />
       </aside>
+
+      <YearGrid date={date} onPick={(d) => { goDay(d); scrollTo(0, 0); }} />
 
       {picker && <Picker muscle={picker.muscle} taken={new Set(entries.map((e) => e.exerciseId))} onPick={add} onClose={() => setPicker(null)} />}
     </div>
@@ -244,39 +246,6 @@ function Repeat({ date }: { date: string }) {
           <span>{es.map((e) => exById.get(e.exerciseId)!.name).join(', ')}</span>
         </button>
       ))}
-    </div>
-  );
-}
-
-function Calendar({ date, onPick }: { date: string; onPick: (d: string) => void }) {
-  const { state } = useStore();
-  const [month, setMonth] = useState(date.slice(0, 7));
-  useEffect(() => setMonth(date.slice(0, 7)), [date]);
-  const trained = useMemo(() => new Set(state.entries.filter((e) => work(e).length).map((e) => e.date)), [state.entries]);
-  const first = toDate(`${month}-01`);
-  const lead = (first.getDay() + 6) % 7;
-  const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  const shift = (n: number) => setMonth(toIso(new Date(first.getFullYear(), first.getMonth() + n, 1, 12)).slice(0, 7));
-  const today = todayIso();
-  return (
-    <div className="cal">
-      <header>
-        <h3>{cap(monthYear(`${month}-01`))}</h3>
-        <button className="ic" onClick={() => shift(-1)} aria-label="Poprzedni miesiąc"><Icon name="left" /></button>
-        <button className="ic" onClick={() => shift(1)} aria-label="Następny miesiąc"><Icon name="right" /></button>
-      </header>
-      <div className="cal-grid">
-        {['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'].map((d) => <span key={d}>{d}</span>)}
-        {Array.from({ length: lead }, (_, i) => <i key={i} />)}
-        {Array.from({ length: count }, (_, i) => {
-          const d = `${month}-${String(i + 1).padStart(2, '0')}`;
-          return (
-            <button key={d} className={`${trained.has(d) ? 'did' : ''}${d === today ? ' today' : ''}`} aria-current={d === date ? 'date' : undefined} aria-label={`${dayMonth(d)}${trained.has(d) ? ', trening' : ''}`} onClick={() => onPick(d)}>
-              {i + 1}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
