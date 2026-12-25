@@ -49,7 +49,7 @@ const vExercise = (b: Row) => {
 // --- odczyt ------------------------------------------------------------------
 
 const toExercise = (r: Row) => ({
-  id: r.id, name: r.name, kind: r.kind, hidden: !!r.hidden,
+  id: r.id, name: r.name, aka: r.aka, kind: r.kind, hidden: !!r.hidden,
   primary: JSON.parse(r.prim), secondary: JSON.parse(r.sec),
 });
 const toSet = (r: Row) => ({ id: r.id, kg: r.kg, reps: r.reps, warmup: !!r.warmup, at: r.at, position: r.position });

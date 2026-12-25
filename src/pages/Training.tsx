@@ -7,7 +7,7 @@ import { Icon, Stepper } from '../components/ui';
 import { YearGrid } from '../components/YearGrid';
 import type { Muscle } from '../data/muscles';
 import { DAY_STEPS, history, level, metricsFor, muscleLoad, series, work } from '../lib/calc';
-import { addDays, ago, cap, clock, dayMonth, dayShort, num, plural, setText, todayIso, weekday } from '../lib/format';
+import { addDays, ago, cap, dayMonth, dayShort, num, plural, setText, todayIso, weekday } from '../lib/format';
 import { go } from '../lib/hooks';
 import { useStore } from '../lib/store';
 import type { Entry, Exercise, SetRow } from '../lib/types';
@@ -171,7 +171,7 @@ function Editor({ entry, ex, above }: { entry: Entry; ex: Exercise; above?: Entr
         </div>
         <div className="under">
           <label className="check"><input type="checkbox" checked={warmup} onChange={(e) => setWarmup(e.target.checked)} />Rozgrzewka</label>
-          {editing ? <button className="link" onClick={() => setEditing(null)}>Anuluj</button> : <Rest sets={entry.sets} />}
+          {editing && <button className="link" onClick={() => setEditing(null)}>Anuluj</button>}
         </div>
         <input
           className="note"
@@ -202,19 +202,6 @@ function Editor({ entry, ex, above }: { entry: Entry; ex: Exercise; above?: Entr
       </footer>
     </div>
   );
-}
-
-/** Czas od ostatniej serii; znika po kwadransie. */
-function Rest({ sets }: { sets: SetRow[] }) {
-  const last = Math.max(0, ...sets.map((s) => s.at));
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [last]);
-  const s = Math.max(0, (now - last) / 1000);
-  return last && s < 900 ? <span className="rest">przerwa <b>{clock(s)}</b></span> : null;
 }
 
 function Repeat({ date }: { date: string }) {

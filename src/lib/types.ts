@@ -5,6 +5,8 @@ export type Kind = 'barbell' | 'dumbbell' | 'machine' | 'bodyweight' | 'time';
 export type Exercise = {
   id: number;
   name: string;
+  /** Inne nazwy do wyszukiwania, po przecinku. */
+  aka: string;
   kind: Kind;
   primary: Muscle[];
   secondary: Muscle[];

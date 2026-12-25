@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, renameSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { akaList, fold } from '../src/lib/search.ts';
 import { CATALOG } from './catalog.ts';
 
 export const DATA_DIR = process.env.DATA_DIR ?? './data';
@@ -30,7 +31,8 @@ function openSpace(userId: number): Space {
       kind TEXT NOT NULL,
       prim TEXT NOT NULL,
       sec TEXT NOT NULL,
-      hidden INTEGER NOT NULL DEFAULT 0
+      hidden INTEGER NOT NULL DEFAULT 0,
+      aka TEXT NOT NULL DEFAULT ''
     );
     CREATE TABLE IF NOT EXISTS entries (
       id INTEGER PRIMARY KEY,
@@ -61,13 +63,33 @@ function openSpace(userId: number): Space {
     );
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   `);
-  if (!conn.prepare('SELECT 1 FROM exercises LIMIT 1').get()) {
-    const ins = conn.prepare('INSERT INTO exercises (name, kind, prim, sec) VALUES (?, ?, ?, ?)');
-    tx(() => CATALOG.forEach(([n, k, p, s]) => ins.run(n, k, JSON.stringify(p), JSON.stringify(s))), conn);
-  }
+  tx(() => fillCatalog(conn), conn);
   const space = { db: conn, photos };
   spaces.set(userId, space);
   return space;
+}
+
+/** Dopisuje ćwiczenia, których konto jeszcze nie dostało. user_version pamięta, ile pozycji katalogu już ma. */
+function fillCatalog(conn: DatabaseSync) {
+  let { user_version: seen } = conn.prepare('PRAGMA user_version').get() as { user_version: number };
+  const own = conn.prepare('SELECT id, name FROM exercises').all() as { id: number; name: string }[];
+  // konto sprzed wyszukiwania po innych nazwach: 50 pierwszych ćwiczeń ma id 1–50
+  const old = !seen && own.length > 0;
+  if (old) conn.exec("ALTER TABLE exercises ADD COLUMN aka TEXT NOT NULL DEFAULT ''");
+  const setAka = conn.prepare('UPDATE exercises SET aka = ? WHERE id = ?');
+  if (old) {
+    seen = 50;
+    CATALOG.slice(0, seen).forEach((r, i) => setAka.run(r[4], i + 1));
+  }
+  const ins = conn.prepare('INSERT INTO exercises (name, kind, prim, sec, aka) VALUES (?, ?, ?, ?, ?)');
+  for (const [name, kind, prim, sec, aka] of CATALOG.slice(seen)) {
+    // ktoś mógł już dodać to ćwiczenie sam; wtedy zostaje jego wersja
+    const names = [name, ...akaList(aka)].map(fold);
+    const same = own.filter((e) => names.includes(fold(e.name)));
+    if (same.length) same.forEach((e) => setAka.run(aka, e.id));
+    else ins.run(name, kind, JSON.stringify(prim), JSON.stringify(sec), aka);
+  }
+  if (seen < CATALOG.length) conn.exec(`PRAGMA user_version = ${CATALOG.length}`);
 }
 
 /** Wykonuje fn w przestrzeni danego konta. Poza nią db() i photoDir() rzucają błąd. */

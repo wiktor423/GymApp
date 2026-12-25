@@ -86,7 +86,7 @@ function useStoreValue(initial: State) {
         putEntry(await call<Entry>('DELETE', `/api/sets/${s.id}`));
         notify('Usunięto serię', { undo: () => void addSet(entryId, s) });
       }),
-      saveExercise: guard(async (x: Omit<Exercise, 'id'> & { id?: number }) => {
+      saveExercise: guard(async (x: Omit<Exercise, 'id' | 'aka'> & { id?: number }) => {
         const e = await call<Exercise>(x.id ? 'PUT' : 'POST', x.id ? `/api/exercises/${x.id}` : '/api/exercises', x);
         patch((s) => ({
           exercises: x.id ? s.exercises.map((y) => (y.id === e.id ? e : y)) : [...s.exercises, e],

@@ -15,8 +15,6 @@ export function plural(n: number, one: string, few: string, many: string) {
   return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
 }
 
-export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-
 export function setText(s: SetInput, kind: Kind) {
   if (kind === 'time') return s.kg ? `${num(s.kg, 2)} kg × ${s.reps} s` : `${s.reps} s`;
   if (kind === 'bodyweight') return s.kg ? `+${num(s.kg, 2)} × ${s.reps}` : `${s.reps}`;

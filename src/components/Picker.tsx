@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { MUSCLES, type Muscle } from '../data/muscles';
+import { cap } from '../lib/format';
+import { findBy, isExact } from '../lib/search';
 import { useStore } from '../lib/store';
 import { KIND_NAMES, type Exercise, type Kind } from '../lib/types';
 import { Body } from './Body';
 import { Dialog, Icon, Tabs } from './ui';
-
-const fold = (s: string) => s.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 export function Picker({ taken, muscle, onPick, onClose }: {
   taken: Set<number>; muscle: Muscle | null; onPick: (ex: Exercise) => void; onClose: () => void;
@@ -23,8 +23,9 @@ export function Picker({ taken, muscle, onPick, onClose }: {
   }, [state.entries]);
 
   const list = state.exercises
-    .filter((e) => (!e.hidden || q) && fold(e.name).includes(fold(q.trim())) && (!m || e.primary.includes(m) || e.secondary.includes(m)))
-    .sort((a, b) => (m ? Number(b.primary.includes(m)) - Number(a.primary.includes(m)) : 0) || (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0) || a.id - b.id);
+    .map((e) => ({ ...e, by: findBy(e, q), exact: isExact(e, q) }))
+    .filter((e) => (!e.hidden || q) && e.by !== null && (!m || e.primary.includes(m) || e.secondary.includes(m)))
+    .sort((a, b) => Number(b.exact) - Number(a.exact) || (m ? Number(b.primary.includes(m)) - Number(a.primary.includes(m)) : 0) || (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0) || a.id - b.id);
 
   if (edit) return <ExerciseForm init={edit} onClose={() => setEdit(null)} onSaved={(ex) => { setEdit(null); if (!edit.id) onPick(ex); }} />;
 
@@ -39,7 +40,7 @@ export function Picker({ taken, muscle, onPick, onClose }: {
               <li key={e.id} className={e.hidden ? 'dim' : ''}>
                 <button className="pick" disabled={taken.has(e.id)} onClick={() => onPick(e)}>
                   <b>{e.name}</b>
-                  <span>{taken.has(e.id) ? 'już dodane' : e.primary.map((x) => MUSCLES[x]).join(', ')}</span>
+                  <span>{taken.has(e.id) ? 'już dodane' : [e.by && cap(e.by), e.primary.map((x) => MUSCLES[x]).join(', ')].filter(Boolean).join(' · ')}</span>
                 </button>
                 <button className="link" onClick={() => setEdit(e)} aria-label={`Edytuj: ${e.name}`}>Edytuj</button>
               </li>
