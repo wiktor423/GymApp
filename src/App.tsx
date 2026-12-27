@@ -8,6 +8,7 @@ import { useRoute, type Page } from './lib/hooks';
 import { useStore } from './lib/store';
 import { BodyPage } from './pages/BodyPage';
 import { Photos } from './pages/Photos';
+import { Profile } from './pages/Profile';
 import { Progress } from './pages/Progress';
 import { Training } from './pages/Training';
 
@@ -19,11 +20,12 @@ const NAV: [Page, string][] = [
   ['cialo', 'Ciało'],
   ['zdjecia', 'Zdjęcia'],
   ['raport', 'Raport'],
+  ['profil', 'Profil'],
 ];
 
 export function App({ user }: { user: User }) {
   const { page, arg } = useRoute();
-  const { toast, closeToast } = useStore();
+  const { toast, closeToast, friends } = useStore();
   const [dialog, setDialog] = useState<'settings' | 'account' | 'people' | null>(null);
   const close = () => setDialog(null);
   return (
@@ -34,7 +36,7 @@ export function App({ user }: { user: User }) {
           Sztanga
         </a>
         <nav>
-          {NAV.map(([p, n]) => <a key={p} href={`#/${p}`} aria-current={p === page ? 'page' : undefined}>{n}</a>)}
+          {NAV.map(([p, n]) => <a key={p} href={`#/${p}`} aria-current={p === page ? 'page' : undefined}>{n}{p === 'profil' && !!friends?.incoming.length && <i className="badge" aria-label="nowe zaproszenie">{friends.incoming.length}</i>}</a>)}
         </nav>
         <button className="ic" onClick={() => setDialog('settings')} aria-label="Ustawienia"><Icon name="gear" /></button>
       </header>
@@ -43,6 +45,7 @@ export function App({ user }: { user: User }) {
         {page === 'postepy' && <Progress arg={arg} />}
         {page === 'cialo' && <BodyPage />}
         {page === 'zdjecia' && <Photos />}
+        {page === 'profil' && <Profile user={user} arg={arg} />}
         {page === 'raport' && <Suspense><Report /></Suspense>}
       </main>
       {dialog === 'settings' && <SettingsDialog user={user} onClose={close} onOpen={setDialog} />}

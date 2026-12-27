@@ -1,11 +1,14 @@
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { recordIds } from './calc';
 import { todayIso } from './format';
+import { game, type Game } from './xp';
 import type { Entry, Exercise, Photo, SetInput, SetRow, Settings, State } from './types';
 
+type Friend = { id: number; login: string };
+export type Friends = { friends: (Friend & { level: number; xp: number; trainings: number })[]; incoming: Friend[]; outgoing: Friend[] };
 type Toast = { id: number; text: string; undo?: () => void; error?: boolean };
 
-async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
+export async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   const form = body instanceof FormData;
   let r: Response;
   try {
@@ -26,6 +29,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
 function useStoreValue(initial: State) {
   const [state, setState] = useState(initial);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [friends, setFriends] = useState<Friends | null>(null);
   const timer = useRef(0);
 
   const notify = useCallback((text: string, opt: Partial<Toast> = {}) => {
@@ -65,9 +69,26 @@ function useStoreValue(initial: State) {
       return e;
     });
 
+    // po cichu: lista odświeża się sama w tle
+    const loadFriends = () => call<Friends>('GET', '/api/friends').then(setFriends, () => {});
+
     return {
       addEntry,
       addSet,
+      loadFriends,
+      addFriend: guard(async (login: string) => {
+        const { accepted } = await call<{ accepted: boolean }>('POST', '/api/friends', { login });
+        await loadFriends();
+        notify(accepted ? `${login}: jesteście znajomymi` : 'Zaproszenie wysłane');
+        return true;
+      }),
+      acceptFriend: guard(async (id: number) => {
+        await call('POST', `/api/friends/${id}/accept`).finally(loadFriends);
+      }),
+      dropFriend: guard(async (id: number) => {
+        await call('DELETE', `/api/friends/${id}`).finally(loadFriends);
+        return true;
+      }),
       removeEntry: guard(async (e: Entry, name: string) => {
         await call('DELETE', `/api/entries/${e.id}`);
         patch((s) => ({ entries: s.entries.filter((x) => x.id !== e.id) }));
@@ -128,12 +149,40 @@ function useStoreValue(initial: State) {
     };
   }, [notify]);
 
-  const derived = useMemo(
-    () => ({ records: recordIds(state), exById: new Map(state.exercises.map((e) => [e.id, e])) }),
-    [state],
-  );
+  const { loadFriends } = actions;
+  useEffect(() => {
+    const f = () => document.visibilityState === 'visible' && void loadFriends();
+    f();
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, [loadFriends]);
 
-  return { state, ...derived, ...actions, toast, notify, closeToast: () => setToast(null) };
+  const today = todayIso();
+  const derived = useMemo(
+    () => ({ records: recordIds(state), exById: new Map(state.exercises.map((e) => [e.id, e])), game: game(state, today) }),
+    [state, today],
+  );
+  useGains(derived.game, notify);
+
+  return { state, friends, ...derived, ...actions, toast, notify, closeToast: () => setToast(null) };
+}
+
+/** Powiadamia o nowych XP. Cofnięcie i ponowne dodanie tej samej serii już nie powiadamia. */
+function useGains({ gains, level }: Game, notify: (text: string) => void) {
+  const seen = useRef<{ keys: Set<string>; level: number } | null>(null);
+  useEffect(() => {
+    if (!seen.current) {
+      seen.current = { keys: new Set(gains.map((g) => g.key)), level };
+      return;
+    }
+    const { keys, level: was } = seen.current;
+    const fresh = gains.filter((g) => !keys.has(g.key));
+    if (!fresh.length) return;
+    fresh.forEach((g) => keys.add(g.key));
+    seen.current.level = Math.max(was, level);
+    const top = fresh.reduce((a, g) => (g.xp > a.xp ? g : a));
+    notify(`+${fresh.reduce((a, g) => a + g.xp, 0)} XP · ${level > was ? `Poziom ${level}` : top.text}`);
+  }, [gains, level, notify]);
 }
 
 const sortPhotos = (p: Photo[]) => p.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);

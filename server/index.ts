@@ -12,6 +12,7 @@ import { MUSCLE_IDS } from '../src/data/muscles.ts';
 import { accounts } from './accounts.ts';
 import { auth, session, type Env } from './auth.ts';
 import { closeAll, DATA_DIR, db, inSpace, photoDir, tx } from './db.ts';
+import { friends } from './friends.ts';
 
 type Row = Record<string, any>;
 const KINDS = ['barbell', 'dumbbell', 'machine', 'bodyweight', 'time'];
@@ -65,7 +66,7 @@ const one = (table: string, id: number | bigint) => {
 const entry = (id: number | bigint) =>
   toEntry(one('entries', id), db().prepare('SELECT * FROM sets WHERE entry_id = ? ORDER BY position, id').all(id) as Row[]);
 
-function snapshot() {
+function trainings() {
   const byEntry = new Map<number, Row[]>();
   for (const s of db().prepare('SELECT * FROM sets ORDER BY position, id').all() as Row[]) {
     const list = byEntry.get(s.entry_id);
@@ -76,6 +77,12 @@ function snapshot() {
     exercises: (db().prepare('SELECT * FROM exercises ORDER BY id').all() as Row[]).map(toExercise),
     entries: (db().prepare('SELECT * FROM entries ORDER BY date, position, id').all() as Row[])
       .map((e) => toEntry(e, byEntry.get(e.id) ?? [])),
+  };
+}
+
+function snapshot() {
+  return {
+    ...trainings(),
     weights: db().prepare('SELECT date, kg FROM weights ORDER BY date').all(),
     photos: db().prepare('SELECT * FROM photos ORDER BY date, id').all(),
     settings: Object.fromEntries(
@@ -148,6 +155,7 @@ const id = (c: { req: { param: (k: 'id') => string | undefined } }) => {
 };
 
 app.get('/api/state', (c) => c.json(snapshot()));
+app.route('/api/friends', friends(trainings));
 
 app.post('/api/entries', async (c) => {
   const b = await body(c);

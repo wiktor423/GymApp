@@ -8,6 +8,7 @@ const PATHS = {
   left: 'M10 3L5 8l5 5',
   right: 'M6 3l5 5-5 5',
   up: 'M3 10l5-5 5 5',
+  check: 'M3 8.500l3.500 3.500L13 4.500',
   gear: 'M2 4.500h5.500M11.500 4.500H14M2 11.500h2.500M8.500 11.500H14M9.500 2.500v4M6.500 9.500v4',
 };
 export const Icon = ({ name }: { name: keyof typeof PATHS }) => (

@@ -333,6 +333,74 @@ thead th { font-size: 13px; padding: 4px 10px 4px 0; }
 .sheet { background: #fff; box-shadow: 0 1px 3px #0002, 0 0 0 1px #0001; max-width: 760px; width: 100%; margin: 0 auto; }
 .sheet svg { display: block; width: 100%; height: auto; }
 
+/* profil */
+.profile { display: grid; gap: 52px; }
+.stack { display: grid; gap: 40px; align-content: start; min-width: 0; }
+.profile-cols { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 44px; align-items: start; }
+.sub { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.sub > span { font-size: 14px; color: var(--ink3); }
+.sub .link { padding: 0; font-size: 14px; }
+.back { justify-self: start; display: flex; align-items: center; gap: 6px; text-decoration: none; margin: -8px 0 -28px; }
+.plate { display: block; flex: none; }
+.plate text { font: 700 34px var(--cond); fill: var(--ink); }
+.plate .hub { fill: var(--bg); }
+.plate .groove { fill: none; stroke: #0004; stroke-width: 2; }
+.plate .p5 { stroke: var(--line2); }
+.level { display: flex; align-items: center; gap: 24px; }
+.level > div { flex: 1; min-width: 0; max-width: 520px; }
+.level h1 { overflow-wrap: anywhere; }
+.xp { height: 10px; margin: 14px 0 8px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.xp i { display: block; height: 100%; background: var(--red); }
+.level p { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; color: var(--ink2); }
+.level p b { color: var(--ink); }
+
+.goals li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(116px, auto); align-items: baseline; gap: 8px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.goals em { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; font-size: 14px; color: var(--ink2); white-space: nowrap; }
+.goals .done em { color: var(--ink); font-weight: 600; }
+.goals .icon { align-self: center; stroke: var(--red); stroke-width: 2.5; }
+.goals span { text-align: right; font-size: 14px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.goals .segs { align-self: center; }
+.segs { display: flex; gap: 3px; }
+.segs i { flex: 1; height: 8px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.segs s { display: block; height: 100%; background: var(--red); }
+.goals.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; }
+
+.invite { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.invite p { flex: 1 1 160px; overflow-wrap: anywhere; }
+.ranking a, .waiting { display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 8px 10px; border-bottom: 1px solid var(--line); text-decoration: none; }
+.ranking a:hover { background: var(--paper); }
+.ranking a[aria-current] { background: var(--paper); box-shadow: inset 3px 0 var(--red); }
+.ranking div { flex: 1; min-width: 0; display: grid; line-height: 1.3; overflow-wrap: anywhere; }
+.ranking span { font-size: 14px; color: var(--ink3); }
+.ranking em { font: 700 19px/1 var(--cond); white-space: nowrap; }
+.waiting div { padding-left: 54px; color: var(--ink2); }
+.friend-add { display: flex; gap: 8px; margin-top: 16px; }
+.friend-add .btn { height: 40px; }
+.badge { min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: var(--red); color: var(--on-red); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; }
+
+.gains { columns: 2; column-gap: 44px; }
+.gains li { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.gains span { font-size: 14px; color: var(--ink3); }
+.gains b { font-weight: 400; }
+.gains em { font: 700 18px/1 var(--cond); }
+
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 36px; border-bottom: 1px solid var(--line); }
+.figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; padding: 20px 0 18px; }
+.figures dd { font: 700 44px/1 var(--cond); }
+.figures dt { font-size: 15px; color: var(--ink2); }
+.mbars li:not(:has(button)) { display: grid; grid-template-columns: 128px 1fr 44px; align-items: center; gap: 12px; height: 34px; border-bottom: 1px solid var(--line); }
+.weeks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.weeks div { display: flex; flex-direction: column-reverse; gap: 3px; min-height: 108px; padding-bottom: 5px; border-bottom: 1px solid var(--line2); }
+.weeks i { height: 12px; flex: none; border-radius: 2px; background: var(--red); }
+.weeks span { margin-top: 6px; font-size: 13px; color: var(--ink3); white-space: nowrap; display: flex; justify-content: flex-end; }
+.profile .split { margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px; }
+.bests th { font-weight: 400; color: var(--ink); }
+.bests tr:first-child > * { border-top: 0; }
+.bests td { text-align: right; white-space: nowrap; }
+.bests td b { font: 700 19px/1 var(--cond); }
+.bests td:last-child { width: 1%; padding-left: 14px; padding-right: 0; font-size: 14px; color: var(--ink3); }
+.unfriend { display: flex; gap: 8px; }
+
 /* logowanie i konta */
 .gate { min-height: 100dvh; max-width: 372px; margin: 0 auto; padding: 24px 16px 12vh; display: grid; align-content: center; gap: 22px; }
 .gate .logo { margin-bottom: 14px; }
@@ -374,7 +442,8 @@ dialog::backdrop { background: #0009; }
   .training { grid-template-columns: minmax(0, 1fr) 320px; gap: 40px 32px; }
   .editor { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .progress, .report { grid-template-columns: 230px minmax(0, 1fr); gap: 32px; }
-  .split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .split, .profile .split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .profile-cols { grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; }
 }
 @media (max-width: 760px) {
   h1 { font-size: 34px; }
@@ -383,7 +452,7 @@ dialog::backdrop { background: #0009; }
   .top nav a { flex: 1; justify-content: center; font-size: 15px; border-bottom: 0; }
   .top nav a[aria-current] { border-top-color: var(--red); }
   main { padding: 22px 16px 100px; }
-  .training, .progress, .report, .body-split, .picker { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .training, .progress, .report, .body-split, .picker, .profile-cols { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .training aside, .ex-list, .report-form { position: static; }
   .training aside .body, .picker .body, .body-split .body { max-width: 330px; margin: 0 auto; width: 100%; }
   .ex-list { max-height: 260px; border-bottom: 1px solid var(--line); }
@@ -398,5 +467,15 @@ dialog::backdrop { background: #0009; }
   .photos .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .toasts { bottom: calc(68px + env(safe-area-inset-bottom)); }
   .mdetail { padding-left: 0; }
+  .profile { gap: 40px; }
+  .level { gap: 16px; }
+  .level .plate { width: 76px; height: 76px; }
+  .goals.two { grid-template-columns: minmax(0, 1fr); }
+  .gains { columns: 1; }
+  .invite p { flex-basis: 100%; }
+  .figures { grid-template-columns: repeat(2, 1fr); }
+  .figures div + div + div { padding-top: 0; }
+  .top nav a:last-child { position: relative; }
+  .badge { position: absolute; top: 9px; right: calc(50% - 27px); min-width: 0; width: 8px; height: 8px; margin: 0; padding: 0; font-size: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-export type Page = 'trening' | 'postepy' | 'cialo' | 'zdjecia' | 'raport';
-const PAGES: Page[] = ['trening', 'postepy', 'cialo', 'zdjecia', 'raport'];
+export type Page = 'trening' | 'postepy' | 'cialo' | 'zdjecia' | 'raport' | 'profil';
+const PAGES: Page[] = ['trening', 'postepy', 'cialo', 'zdjecia', 'raport', 'profil'];
 
 const parse = () => {
   const [p, arg] = location.hash.replace(/^#\/?/, '').split('/');

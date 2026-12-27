@@ -43,7 +43,7 @@ export const history = (st: State, exId: number) =>
 export const series = (h: Entry[], m: Metric): Point[] => h.map((e) => ({ date: e.date, value: m.of(work(e)) }));
 
 /** Serie, które w chwili wykonania pobiły wszystkie wcześniejsze dni. Pierwszy dzień ćwiczenia się nie liczy. */
-export function recordIds(st: State): Set<number> {
+export function recordIds(st: Pick<State, 'entries' | 'exercises'>): Set<number> {
   const out = new Set<number>();
   const best = new Map<number, number>();
   const byId = new Map(st.exercises.map((e) => [e.id, e]));

@@ -133,3 +133,49 @@ test('konta nie widzą swoich danych', async () => {
   assert.deepEqual([mine.entries.length, mine.photos.length], [1, 1]);
   assert.deepEqual([theirs.entries.length, theirs.photos.length], [0, 0]);
 });
+
+test('znajomi: zaproszenie, zgoda, profil, koniec', async () => {
+  const id = async (cookie: string) => (await call('/api/auth/me', { cookie })).data.user.id;
+  const [ola, jan] = [await id(owner), await id(guest)];
+  const list = async (cookie: string) => (await call('/api/friends', { cookie })).data;
+
+  assert.equal((await call('/api/friends')).status, 401);
+  assert.equal((await call('/api/friends', { cookie: owner, body: { login: 'nikt' } })).status, 404);
+  assert.equal((await call('/api/friends', { cookie: owner, body: { login: 'OLA' } })).status, 400);
+  assert.deepEqual((await call('/api/friends', { cookie: owner, body: { login: 'Jan' } })).data, { accepted: false });
+  assert.equal((await call('/api/friends', { cookie: owner, body: { login: 'jan' } })).status, 409);
+
+  // przed zgodą nikt nic nie widzi, a zapraszający nie przyjmie sam za kogoś
+  assert.equal((await call(`/api/friends/${jan}`, { cookie: owner })).status, 404);
+  assert.equal((await call(`/api/friends/${ola}`, { cookie: guest })).status, 404);
+  assert.equal((await call(`/api/friends/${jan}/accept`, { cookie: owner, method: 'POST' })).status, 404);
+  assert.deepEqual((await list(owner)).outgoing, [{ id: jan, login: 'jan' }]);
+  assert.deepEqual((await list(guest)).incoming, [{ id: ola, login: 'ola' }]);
+
+  assert.equal((await call(`/api/friends/${ola}/accept`, { cookie: guest, method: 'POST' })).status, 200);
+  const seen = await list(guest);
+  assert.deepEqual([seen.incoming, seen.friends.length, seen.friends[0].login], [[], 1, 'ola']);
+
+  // znajomy dostaje podsumowanie: bez notatek, wagi, zdjęć i listy treningów
+  await call('/api/weights/2026-03-02', { cookie: owner, method: 'PUT', body: { kg: 81.7 } });
+  await call('/api/entries', { cookie: owner, body: { date: '2026-03-04', exerciseId: 2, note: 'tajna notatka', sets: [{ kg: 100, reps: 5 }] } });
+  const p = await call(`/api/friends/${ola}`, { cookie: guest });
+  assert.equal(p.status, 200);
+  assert.deepEqual(Object.keys(p.data).sort(), ['best', 'from', 'id', 'kg', 'ladders', 'level', 'load', 'login', 'records', 'sets', 'streak', 'to', 'trainings', 'weeks', 'xp']);
+  assert.equal(p.data.best[0].name, 'Przysiad ze sztangą');
+  assert.doesNotMatch(JSON.stringify(p.data), /tajna|81\.7|\.jpg/);
+  assert.equal(p.data.xp, 20 + 40 + 60 + 80 + 100);
+  // znajomość nie otwiera reszty konta
+  assert.equal((await call('/api/state', { cookie: guest })).data.entries.length, 0);
+
+  assert.equal((await call(`/api/friends/${jan}`, { cookie: owner, method: 'DELETE' })).status, 200);
+  assert.equal((await call(`/api/friends/${ola}`, { cookie: guest })).status, 404);
+  assert.deepEqual(await list(guest), { friends: [], incoming: [], outgoing: [] });
+
+  // zaproszenie w obie strony od razu łączy
+  await call('/api/friends', { cookie: guest, body: { login: 'ola' } });
+  assert.deepEqual((await call('/api/friends', { cookie: owner, body: { login: 'jan' } })).data, { accepted: true });
+  // usunięte konto znika ze znajomych
+  assert.equal((await call(`/api/auth/users/${jan}`, { cookie: owner, method: 'DELETE' })).status, 200);
+  assert.deepEqual((await list(owner)).friends, []);
+});

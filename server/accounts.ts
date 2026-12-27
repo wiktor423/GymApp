@@ -65,6 +65,10 @@ const byId = (id: number) => accounts.prepare('SELECT * FROM users WHERE id = ?'
 
 export const countUsers = () => (accounts.prepare('SELECT COUNT(*) AS n FROM users').get() as Row).n as number;
 export const loginTaken = (login: string) => !!accounts.prepare('SELECT 1 FROM users WHERE login_key = ?').get(key(login));
+export const findUser = (login: string): User | null => {
+  const r = accounts.prepare('SELECT * FROM users WHERE login_key = ?').get(key(login)) as Row | undefined;
+  return r ? toUser(r) : null;
+};
 export const listUsers = () =>
   (accounts.prepare('SELECT * FROM users ORDER BY id').all() as Row[]).map((r) => ({ ...toUser(r), created: r.created as number }));
 
