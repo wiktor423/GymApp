@@ -6,7 +6,7 @@ import type { Entry, Exercise, Photo, SetInput, SetRow, Settings, State } from '
 
 type Friend = { id: number; login: string };
 export type Friends = { friends: (Friend & { level: number; xp: number; trainings: number })[]; incoming: Friend[]; outgoing: Friend[] };
-type Toast = { id: number; text: string; undo?: () => void; error?: boolean };
+type Toast = { id: number; text: string; undo?: () => void; error?: boolean; xp?: number; level?: number };
 
 export async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   const form = body instanceof FormData;
@@ -168,7 +168,7 @@ function useStoreValue(initial: State) {
 }
 
 /** Powiadamia o nowych XP. Cofnięcie i ponowne dodanie tej samej serii już nie powiadamia. */
-function useGains({ gains, level }: Game, notify: (text: string) => void) {
+function useGains({ gains, level }: Game, notify: (text: string, opt: Partial<Toast>) => void) {
   const seen = useRef<{ keys: Set<string>; level: number } | null>(null);
   useEffect(() => {
     if (!seen.current) {
@@ -181,7 +181,8 @@ function useGains({ gains, level }: Game, notify: (text: string) => void) {
     fresh.forEach((g) => keys.add(g.key));
     seen.current.level = Math.max(was, level);
     const top = fresh.reduce((a, g) => (g.xp > a.xp ? g : a));
-    notify(`+${fresh.reduce((a, g) => a + g.xp, 0)} XP · ${level > was ? `Poziom ${level}` : top.text}`);
+    const up = level > was;
+    notify(up ? `Poziom ${level}` : top.text, { xp: fresh.reduce((a, g) => a + g.xp, 0), level: up ? level : undefined });
   }, [gains, level, notify]);
 }
 

@@ -35,7 +35,7 @@ export function Ladders({ ladders }: { ladders: Ladder[] }) {
             <em>{next ? `+${next[1]} XP` : <><Icon name="check" />komplet</>}</em>
             <div className="segs">
               {l.steps.map(([at], i) => (
-                <i key={at}><s style={{ width: i < l.done ? '100%' : i === l.done ? share(l.value, l.steps[i - 1]?.[0] ?? 0, at) : 0 }} /></i>
+                <i key={at} className={i < l.done ? 'won' : ''}><s style={{ width: i < l.done ? '100%' : i === l.done ? share(l.value, l.steps[i - 1]?.[0] ?? 0, at) : 0 }} /></i>
               ))}
             </div>
             <span>{num(l.value)}{next ? ` / ${num(next[0], 0)}` : ''}{unit}</span>

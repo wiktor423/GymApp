@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { AccountDialog, PeopleDialog } from './components/Account';
+import { Plate } from './components/Level';
 import { Logo } from './components/Logo';
 import { SettingsDialog } from './components/Settings';
 import { Icon } from './components/ui';
@@ -54,7 +55,9 @@ export function App({ user }: { user: User }) {
       <div className="toasts" role="status">
         {toast && (
           <div key={toast.id} className={`toast${toast.error ? ' error' : ''}`}>
+            {toast.level && <Plate level={toast.level} size={44} />}
             {toast.text}
+            {toast.xp && <b className="plus">+{toast.xp} XP</b>}
             {toast.undo && <button onClick={() => { toast.undo!(); closeToast(); }}>Cofnij</button>}
           </div>
         )}
