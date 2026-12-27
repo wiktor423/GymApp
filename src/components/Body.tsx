@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { BODY } from '../data/bodyPaths';
+import { figure, type Sex } from '../data/bodies';
 import { MUSCLES, type Muscle } from '../data/muscles';
 import { num } from '../lib/format';
+import { useStore } from '../lib/store';
 
 type Props = {
   level: (m: Muscle) => number;
@@ -10,16 +11,20 @@ type Props = {
   /** Wartość pokazywana obok nazwy po najechaniu. */
   value?: (m: Muscle) => string;
   caption?: string;
+  /** Sylwetka; bez podania: z profilu zalogowanej osoby. */
+  sex?: Sex | null;
 };
 
-export function Body({ level, onPick, selected, value, caption = '' }: Props) {
+export function Body({ level, onPick, selected, value, caption = '', sex }: Props) {
+  const own = useStore().state.settings.sex;
+  const body = figure(sex === undefined ? own : sex);
   const [hover, setHover] = useState<Muscle | null>(null);
   const shown = hover ?? selected ?? null;
 
   const side = (key: 'front' | 'back') => {
-    const b = BODY[key];
+    const b = body[key];
     return (
-      <svg viewBox={key === 'front' ? '40 105 644 1255' : '760 105 644 1255'} role="group" aria-label={key === 'front' ? 'Przód' : 'Tył'}>
+      <svg viewBox={b.box} role="group" aria-label={key === 'front' ? 'Przód' : 'Tył'}>
         <path className="body-base" d={b.outline} />
         {b.inert.map((d, i) => <path key={i} className="body-inert" d={d} />)}
         {(Object.entries(b.muscles) as [Muscle, string[]][]).map(([m, paths]) => (

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DAY_SETS, e1rm, level, platesFor, setsPerDay, yearWeeks } from '../src/lib/calc.ts';
-import { addDays } from '../src/lib/format.ts';
+import { FEMALE } from '../src/data/bodyFemale.ts';
+import { MALE } from '../src/data/bodyPaths.ts';
+import { addDays, ageOn } from '../src/lib/format.ts';
 import type { Entry } from '../src/lib/types.ts';
 
 const entry = (date: string, work: number, warmup = 0): Entry => ({
@@ -39,5 +41,18 @@ test('siatka roku: 53 poniedziałki, ostatni tydzień zawiera dzisiaj', () => {
       if (i) assert.equal(d, addDays(w[i - 1], 7));
     });
     assert.equal(yearWeeks(today, 1)[52], w[0]);
+  }
+});
+
+test('wiek zmienia się w dniu urodzin', () => {
+  assert.deepEqual(['2026-05-16', '2026-05-17', '2026-12-27'].map((d) => ageOn('1994-05-17', d)), [31, 32, 32]);
+});
+
+test('obie sylwetki mają te same partie i proporcje', () => {
+  for (const side of ['front', 'back'] as const) {
+    const [f, m] = [FEMALE[side], MALE[side]];
+    assert.deepEqual(Object.keys(f.muscles).sort(), Object.keys(m.muscles).sort());
+    const ratio = (box: string) => Number(box.split(' ')[2]) / Number(box.split(' ')[3]);
+    assert.ok(Math.abs(ratio(f.box) - ratio(m.box)) < 0.001);
   }
 });

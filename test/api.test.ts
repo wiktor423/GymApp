@@ -118,6 +118,15 @@ test('złe dane są odrzucane', async () => {
   assert.equal((await call('/api/weights/2026-03-02', { cookie: owner, method: 'PUT', body: { kg: 80 }, origin: 'https://obca.example' })).status, 403);
 });
 
+test('profil: płeć i data urodzenia', async () => {
+  const put = (body: unknown) => call('/api/settings', { cookie: owner, method: 'PUT', body });
+  for (const b of [{ sex: 'x' }, { born: '17.05.1994' }, { born: '1850-01-01' }, { born: '2999-01-01' }]) assert.equal((await put(b)).status, 400, JSON.stringify(b));
+  assert.equal((await put({ bar: 15, sex: 'f', born: '1994-05-17' })).status, 200);
+  assert.equal((await put({ born: null })).status, 200);
+  const { settings } = (await call('/api/state', { cookie: owner })).data;
+  assert.deepEqual(settings, { bar: 15, sex: 'f', born: null });
+});
+
 test('konta nie widzą swoich danych', async () => {
   const jpg = await sharp({ create: { width: 60, height: 80, channels: 3, background: '#777' } }).jpeg().toBuffer();
   const form = new FormData();
@@ -159,11 +168,14 @@ test('znajomi: zaproszenie, zgoda, profil, koniec', async () => {
   // znajomy dostaje podsumowanie: bez notatek, wagi, zdjęć i listy treningów
   await call('/api/weights/2026-03-02', { cookie: owner, method: 'PUT', body: { kg: 81.7 } });
   await call('/api/entries', { cookie: owner, body: { date: '2026-03-04', exerciseId: 2, note: 'tajna notatka', sets: [{ kg: 100, reps: 5 }] } });
+  const about = { sex: 'f', born: '1994-05-17' };
+  assert.deepEqual((await call('/api/settings', { cookie: owner, method: 'PUT', body: about })).data, about);
   const p = await call(`/api/friends/${ola}`, { cookie: guest });
   assert.equal(p.status, 200);
-  assert.deepEqual(Object.keys(p.data).sort(), ['best', 'from', 'id', 'kg', 'ladders', 'level', 'load', 'login', 'records', 'sets', 'streak', 'to', 'trainings', 'weeks', 'xp']);
+  assert.deepEqual(Object.keys(p.data).sort(), ['best', 'from', 'id', 'kg', 'ladders', 'level', 'load', 'login', 'records', 'sets', 'sex', 'streak', 'to', 'trainings', 'weeks', 'xp']);
   assert.equal(p.data.best[0].name, 'Przysiad ze sztangą');
-  assert.doesNotMatch(JSON.stringify(p.data), /tajna|81\.7|\.jpg/);
+  assert.equal(p.data.sex, 'f');
+  assert.doesNotMatch(JSON.stringify(p.data), /tajna|81\.7|\.jpg|1994/);
   assert.equal(p.data.xp, 20 + 40 + 60 + 80 + 100);
   // znajomość nie otwiera reszty konta
   assert.equal((await call('/api/state', { cookie: guest })).data.entries.length, 0);

@@ -1,4 +1,5 @@
 import { num } from '../lib/format';
+import type { ReactNode } from 'react';
 import type { Level } from '../lib/xp';
 
 /** Od którego poziomu jest który talerz; kolory jak na pomoście, dwa ostatnie to nagroda za wytrwałość. */
@@ -47,13 +48,13 @@ function Collection({ level }: { level: number }) {
   );
 }
 
-export function LevelHead({ login, level }: { login: string; level: Level }) {
+export function LevelHead({ login, level, children }: { login: string; level: Level; children?: ReactNode }) {
   const { from, to, xp } = level;
   return (
     <header className="level">
       <Plate level={level.level} size={116} />
       <div>
-        <h1>{login}</h1>
+        <div className="who"><h1>{login}</h1>{children}</div>
         <div className="xp"><i style={{ width: `${((xp - from) / (to - from)) * 100}%` }} /></div>
         <p><b>{num(xp, 0)} XP</b><span>{num(to - xp, 0)} do poziomu {level.level + 1}</span></p>
       </div>

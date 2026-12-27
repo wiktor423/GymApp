@@ -8,7 +8,7 @@ import { Dialog, Tabs } from './ui';
 
 type Theme = 'auto' | 'light' | 'dark';
 
-export function SettingsDialog({ user, onClose, onOpen }: { user: User; onClose: () => void; onOpen: (d: 'account' | 'people') => void }) {
+export function SettingsDialog({ user, onClose, onOpen }: { user: User; onClose: () => void; onOpen: (d: 'profile' | 'account' | 'people') => void }) {
   const { state, saveSettings, notify } = useStore();
   const s = state.settings;
   const [theme, setTheme] = useStored<Theme>('theme', 'auto');
@@ -55,6 +55,7 @@ export function SettingsDialog({ user, onClose, onOpen }: { user: User; onClose:
         <div className="field">
           Konto: {user.login}
           <div className="row">
+            <button type="button" className="btn" onClick={() => onOpen('profile')}>Profil</button>
             <button type="button" className="btn" onClick={() => onOpen('account')}>{user.owner ? 'Hasło' : 'Hasło i konto'}</button>
             {user.owner && <button type="button" className="btn" onClick={() => onOpen('people')}>Zaproś innych</button>}
             <button type="button" className="btn" onClick={() => signOut().catch((e: Error) => notify(e.message, { error: true }))}>Wyloguj</button>

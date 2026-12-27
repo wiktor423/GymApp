@@ -247,6 +247,14 @@ app.put('/api/settings', async (c) => {
   if ('name' in b) out.name = vText(b.name, 60);
   if ('bar' in b) out.bar = vNum(b.bar, 0, 50, 'Gryf');
   if ('plates' in b && Array.isArray(b.plates)) out.plates = b.plates.map((p: unknown) => vNum(p, 0.1, 100, 'Talerz')).slice(0, 12);
+  if ('sex' in b) {
+    if (b.sex !== null && b.sex !== 'f' && b.sex !== 'm') throw bad('Zła płeć');
+    out.sex = b.sex;
+  }
+  if ('born' in b) {
+    if (b.born !== null && (vDate(b.born) < '1900-01-01' || b.born > today())) throw bad('Zła data urodzenia');
+    out.born = b.born;
+  }
   const up = db().prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value');
   tx(() => Object.entries(out).forEach(([k, v]) => up.run(k, JSON.stringify(v))));
   return c.json(out);

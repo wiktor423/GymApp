@@ -16,12 +16,12 @@ export const Icon = ({ name }: { name: keyof typeof PATHS }) => (
 );
 
 export function Tabs<T extends string>({ value, options, onChange, label }: {
-  value: T; options: readonly { id: T; name: string }[]; onChange: (v: T) => void; label: string;
+  value: T | null; options: readonly { id: T; name: string }[]; onChange: (v: T) => void; label: string;
 }) {
   return (
     <div className="tabs" role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.id} aria-pressed={o.id === value} onClick={() => onChange(o.id)}>{o.name}</button>
+        <button type="button" key={o.id} aria-pressed={o.id === value} onClick={() => onChange(o.id)}>{o.name}</button>
       ))}
     </div>
   );

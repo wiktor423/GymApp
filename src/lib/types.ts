@@ -1,3 +1,4 @@
+import type { Sex } from '../data/bodies';
 import type { Muscle } from '../data/muscles';
 
 export type Kind = 'barbell' | 'dumbbell' | 'machine' | 'bodyweight' | 'time';
@@ -24,7 +25,7 @@ export type Entry = {
 };
 export type Weight = { date: string; kg: number };
 export type Photo = { id: number; date: string; file: string; w: number; h: number; note: string };
-export type Settings = { name?: string; bar?: number; plates?: number[] };
+export type Settings = { name?: string; bar?: number; plates?: number[]; sex?: Sex | null; born?: string | null };
 
 export type State = {
   exercises: Exercise[];

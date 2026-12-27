@@ -4,7 +4,7 @@ import type { State } from '../src/lib/types.ts';
 import { game, profile, recentDays } from '../src/lib/xp.ts';
 import { accounts, countFail, findUser, tooMany, type User } from './accounts.ts';
 import type { Env } from './auth.ts';
-import { inSpace, tx } from './db.ts';
+import { db, inSpace, tx } from './db.ts';
 
 type Row = Record<string, any>;
 const fail = (status: 400 | 404 | 409 | 429, message: string) => new HTTPException(status, { message });
@@ -98,7 +98,11 @@ export function friends(load: () => Pick<State, 'entries' | 'exercises'>) {
     const id = other(c.req.param('id'));
     if (!between(c.get('user').id, id)?.accepted) throw fail(404, 'Nie znaleziono');
     const { login } = accounts.prepare('SELECT login FROM users WHERE id = ?').get(id) as Row;
-    return c.json({ id, login, ...profile(inSpace(id, load), today()) });
+    // z danych osobowych znajomy dostaje tylko płeć, bo od niej zależy rysunek sylwetki
+    return c.json(inSpace(id, () => {
+      const sex = db().prepare("SELECT value FROM settings WHERE key = 'sex'").get() as Row | undefined;
+      return { id, login, sex: sex ? JSON.parse(sex.value) : null, ...profile(load(), today()) };
+    }));
   });
 
   return app;

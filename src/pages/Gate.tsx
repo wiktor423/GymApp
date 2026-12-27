@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Logo } from '../components/Logo';
+import { Tabs } from '../components/ui';
+import { SEXES, type Sex } from '../data/bodies';
 import { restart, send, type User } from '../lib/auth';
 
 type Mode =
@@ -49,6 +51,7 @@ export function Gate({ children }: { children: (user: User) => ReactNode }) {
 function Form({ mode }: { mode: Mode }) {
   const [login, setLogin] = useState(mode.kind === 'reset' ? mode.login : '');
   const [password, setPassword] = useState('');
+  const [sex, setSex] = useState<Sex | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const fresh = mode.kind !== 'login';
@@ -58,6 +61,8 @@ function Form({ mode }: { mode: Mode }) {
     setError('');
     try {
       await send('POST', mode.kind, { login, password, link: 'link' in mode ? mode.link : undefined });
+      // konto już jest; gdyby to się nie udało, płeć można ustawić w profilu
+      if (sex) await fetch('/api/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sex }) }).catch(() => {});
       restart();
     } catch (e) {
       setError((e as Error).message);
@@ -82,6 +87,9 @@ function Form({ mode }: { mode: Mode }) {
           <label className="field">{fresh ? 'Hasło (min. 10 znaków)' : 'Hasło'}
             <input name="password" type="password" autoComplete={fresh ? 'new-password' : 'current-password'} required minLength={fresh ? 10 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
+          {(mode.kind === 'register' || mode.kind === 'setup') && (
+            <div className="field">Płeć (opcjonalnie)<Tabs label="Płeć" value={sex} onChange={setSex} options={SEXES} /></div>
+          )}
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="btn main big" disabled={busy}>{BUTTONS[mode.kind]}</button>
         </form>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BODY } from '../data/bodyPaths';
+import { figure, type Sex } from '../data/bodies';
 import { MUSCLE_IDS, MUSCLES, type Muscle } from '../data/muscles';
 import { level, ticks, timeTicks, WEEK_STEPS, type Load, type Metric, type Point } from '../lib/calc';
 import { dayShort, dayYear, monthShort, num, toDate } from '../lib/format';
@@ -24,6 +24,7 @@ export type SheetData = {
   figures: [value: string, label: string][];
   charts: { ex: Exercise; metric: Metric; points: Point[] }[];
   load: Load;
+  sex?: Sex | null;
   weights: Point[];
   photos: SheetPhoto[];
 };
@@ -65,19 +66,26 @@ function LineChart({ x, y, w, h, points }: { x: number; y: number; w: number; h:
   );
 }
 
-function Figure({ x, y, h, load }: { x: number; y: number; h: number; load: Load }) {
-  const k = h / 1255;
+/** Przód i tył obok siebie, wyśrodkowane na cx. */
+function Figure({ cx, y, h, load, sex }: { cx: number; y: number; h: number; load: Load; sex?: Sex | null }) {
+  const body = figure(sex);
+  const gap = h * 0.06;
   return (
-    <g transform={`translate(${x} ${y}) scale(${k}) translate(-40 -105)`}>
-      {(['front', 'back'] as const).map((s) => (
-        <g key={s}>
-          <path d={BODY[s].outline} fill={C.body} />
-          {BODY[s].inert.map((d, i) => <path key={i} d={d} fill="#d8dce0" />)}
-          {(Object.entries(BODY[s].muscles) as [Muscle, string[]][]).map(([m, ps]) =>
-            ps.map((d, i) => <path key={m + i} d={d} fill={HEAT[level(load[m], WEEK_STEPS)]} />),
-          )}
-        </g>
-      ))}
+    <g>
+      {(['front', 'back'] as const).map((s) => {
+        const [bx, by, bw, bh] = body[s].box.split(' ').map(Number);
+        const k = h / bh;
+        const x = s === 'front' ? cx - gap / 2 - bw * k : cx + gap / 2;
+        return (
+          <g key={s} transform={`translate(${x} ${y}) scale(${k}) translate(${-bx} ${-by})`}>
+            <path d={body[s].outline} fill={C.body} />
+            {body[s].inert.map((d, i) => <path key={i} d={d} fill="#d8dce0" />)}
+            {(Object.entries(body[s].muscles) as [Muscle, string[]][]).map(([m, ps]) =>
+              ps.map((d, i) => <path key={m + i} d={d} fill={HEAT[level(load[m], WEEK_STEPS)]} />),
+            )}
+          </g>
+        );
+      })}
     </g>
   );
 }
@@ -151,7 +159,7 @@ export function Sheet({ d }: { d: SheetData }) {
       <line x1={X} x2={X + W} y1={mid - 8} y2={mid - 8} stroke={C.line} strokeWidth={0.75} />
       <T x={X} y={mid + 12} s={12.5} f="RBold">Partie</T>
       <T x={X} y={mid + 24} s={8.5} c={C.ink3}>Serie na tydzień</T>
-      <Figure x={X + (col - 222) / 2} y={mid + 32} h={204} load={d.load} />
+      <Figure cx={X + col / 2} y={mid + 32} h={204} load={d.load} sex={d.sex} />
       {['0', '1–4', '5–9', '10–14', '15+'].map((l, i) => (
         <g key={l}>
           <rect x={X + 24 + i * 42} y={mid + 246} width={8} height={8} fill={HEAT[i]} />

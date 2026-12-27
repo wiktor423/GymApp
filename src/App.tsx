@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { AccountDialog, PeopleDialog } from './components/Account';
 import { Plate } from './components/Level';
 import { Logo } from './components/Logo';
+import { ProfileDialog } from './components/ProfileDialog';
 import { SettingsDialog } from './components/Settings';
 import { Icon } from './components/ui';
 import type { User } from './lib/auth';
@@ -27,7 +28,7 @@ const NAV: [Page, string][] = [
 export function App({ user }: { user: User }) {
   const { page, arg } = useRoute();
   const { toast, closeToast, friends } = useStore();
-  const [dialog, setDialog] = useState<'settings' | 'account' | 'people' | null>(null);
+  const [dialog, setDialog] = useState<'settings' | 'profile' | 'account' | 'people' | null>(null);
   const close = () => setDialog(null);
   return (
     <>
@@ -46,10 +47,11 @@ export function App({ user }: { user: User }) {
         {page === 'postepy' && <Progress arg={arg} />}
         {page === 'cialo' && <BodyPage />}
         {page === 'zdjecia' && <Photos />}
-        {page === 'profil' && <Profile user={user} arg={arg} />}
+        {page === 'profil' && <Profile user={user} arg={arg} onEdit={() => setDialog('profile')} />}
         {page === 'raport' && <Suspense><Report /></Suspense>}
       </main>
       {dialog === 'settings' && <SettingsDialog user={user} onClose={close} onOpen={setDialog} />}
+      {dialog === 'profile' && <ProfileDialog onClose={close} />}
       {dialog === 'account' && <AccountDialog user={user} onClose={close} />}
       {dialog === 'people' && <PeopleDialog user={user} onClose={close} />}
       <div className="toasts" role="status">

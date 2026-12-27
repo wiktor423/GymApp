@@ -4,30 +4,38 @@ import { Goals, Ladders } from '../components/Goals';
 import { LevelHead, Plate } from '../components/Level';
 import { Icon } from '../components/ui';
 import { MUSCLE_IDS, MUSCLES } from '../data/muscles';
+import type { Sex } from '../data/bodies';
 import type { User } from '../lib/auth';
 import { level, WEEK_STEPS } from '../lib/calc';
-import { cap, dayMonth, dayShort, dayYear, daysBetween, monthName, num, plural, setText, todayIso } from '../lib/format';
+import { ageOn, cap, dayMonth, dayShort, dayYear, daysBetween, monthName, num, plural, setText, todayIso } from '../lib/format';
 import { go } from '../lib/hooks';
 import { call, useStore } from '../lib/store';
 import { DAY_XP, profile, RECORD_XP, recentDays, type Best, type Profile as Data } from '../lib/xp';
 
-export function Profile({ user, arg }: { user: User; arg: string }) {
+export function Profile({ user, arg, onEdit }: { user: User; arg: string; onEdit: () => void }) {
   if (arg === 'podglad') return <Preview user={user} />;
   if (/^\d+$/.test(arg)) return <Friend key={arg} id={Number(arg)} />;
-  return <Mine user={user} />;
+  return <Mine user={user} onEdit={onEdit} />;
 }
 
 const days = (n: number) => (n === 1 ? 'ostatni dzień' : `jeszcze ${n} dni`);
 
-function Mine({ user }: { user: User }) {
-  const { game } = useStore();
+function Mine({ user, onEdit }: { user: User; onEdit: () => void }) {
+  const { state, game } = useStore();
   const today = todayIso();
   const [y, m] = today.split('-').map(Number);
   const monthLeft = new Date(y, m, 0).getDate() - Number(today.slice(8)) + 1;
   const weekLeft = 7 - ((new Date(`${today}T12:00:00`).getDay() + 6) % 7);
+  const { born } = state.settings;
+  const age = born ? ageOn(born, today) : null;
+  const kg = state.weights.at(-1)?.kg;
+  const about = [age !== null && `${age} ${plural(age, 'rok', 'lata', 'lat')}`, kg && `${num(kg)} kg`].filter(Boolean).join(', ');
   return (
     <div className="profile">
-      <LevelHead login={user.login} level={game} />
+      <LevelHead login={user.login} level={game}>
+        {about && <span>{about}</span>}
+        <button className="link" onClick={onEdit}>Edytuj profil</button>
+      </LevelHead>
       <div className="profile-cols">
         <div className="stack">
           <section>
@@ -129,17 +137,19 @@ function Preview({ user }: { user: User }) {
   const { state } = useStore();
   const today = todayIso();
   const data = useMemo(() => profile(state, today), [state, today]);
-  return <Summary login={user.login} data={data} />;
+  return <Summary login={user.login} sex={state.settings.sex} data={data} />;
 }
+
+type FriendData = Data & { login: string; sex: Sex | null };
 
 function Friend({ id }: { id: number }) {
   const { dropFriend } = useStore();
-  const [data, setData] = useState<(Data & { login: string }) | null>(null);
+  const [data, setData] = useState<FriendData | null>(null);
   const [error, setError] = useState('');
   const [sure, setSure] = useState(false);
   useEffect(() => {
     let on = true;
-    call<Data & { login: string }>('GET', `/api/friends/${id}`).then((d) => on && setData(d), (e: Error) => on && setError(e.message));
+    call<FriendData>('GET', `/api/friends/${id}`).then((d) => on && setData(d), (e: Error) => on && setError(e.message));
     return () => { on = false; };
   }, [id]);
 
@@ -152,7 +162,7 @@ function Friend({ id }: { id: number }) {
     );
   if (!data) return null;
   return (
-    <Summary login={data.login} data={data}>
+    <Summary login={data.login} sex={data.sex} data={data}>
       <footer className="unfriend">
         {sure ? (
           <>
@@ -165,7 +175,7 @@ function Friend({ id }: { id: number }) {
   );
 }
 
-function Summary({ login, data, children }: { login: string; data: Data; children?: React.ReactNode }) {
+function Summary({ login, sex = null, data, children }: { login: string; sex?: Sex | null; data: Data; children?: React.ReactNode }) {
   const figures: [string, string][] = [
     [num(data.trainings, 0), plural(data.trainings, 'trening', 'treningi', 'treningów')],
     [num(data.sets, 0), plural(data.sets, 'seria', 'serie', 'serii')],
@@ -185,7 +195,7 @@ function Summary({ login, data, children }: { login: string; data: Data; childre
         </dl>
         <div className="body-split">
           <div>
-            <Body level={(m) => level(data.load[m], WEEK_STEPS)} value={(m) => `${num(data.load[m] ?? 0)} ser./tydz.`} />
+            <Body sex={sex} level={(m) => level(data.load[m], WEEK_STEPS)} value={(m) => `${num(data.load[m] ?? 0)} ser./tydz.`} />
             <HeatLegend labels={['0', '1–4', '5–9', '10–14', '15+']} />
           </div>
           <div className="stack">

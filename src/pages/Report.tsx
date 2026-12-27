@@ -75,6 +75,7 @@ export default function Report() {
         return { ex, metric, points: series(hist, metric) };
       }),
       load: scaleLoad(muscleLoad(entries, state.exercises), 1 / weeks),
+      sex: state.settings.sex,
       weights: state.weights.filter((w) => w.date >= start && w.date <= today).map((w) => ({ date: w.date, value: w.kg })),
       photos,
     };

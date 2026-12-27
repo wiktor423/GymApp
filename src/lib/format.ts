@@ -34,6 +34,10 @@ export const addDays = (iso: string, n: number) => {
 };
 export const daysBetween = (a: string, b: string) => Math.round((+toDate(b) - +toDate(a)) / 864e5);
 
+/** Ukończone lata. */
+export const ageOn = (born: string, day: string) =>
+  Number(day.slice(0, 4)) - Number(born.slice(0, 4)) - (day.slice(5) < born.slice(5) ? 1 : 0);
+
 const fmt = (o: Intl.DateTimeFormatOptions) => {
   const f = new Intl.DateTimeFormat('pl-PL', o);
   return (iso: string) => f.format(toDate(iso));
